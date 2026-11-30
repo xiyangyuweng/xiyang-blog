@@ -150,24 +150,3 @@ mvn -DskipTests package
 
 前端输出到各自的 `dist/`，后端输出到 `blog-api/target/`。完整部署步骤见 [Docker 部署说明](docs/DEPLOYMENT.md)。
 
-## 个性化配置
-
-| 内容 | 文件 |
-| --- | --- |
-| 站点名称、介绍、公告、建站日期、社交链接 | `blog-view/src/config/site.js` |
-| 前台生产访问路径、API 地址 | `blog-view/.env.production` |
-| 后台 `/admin/` 路径、查看站点链接 | `blog-admin/.env.production` |
-| 反向代理、域名、静态资源路由 | 两个前端的 `nginx.conf` |
-| 数据库连接模板 | `blog-api/src/main/resources/application.properties.example` |
-
-前端环境变量会在构建时写入静态资源，修改后需要重新构建和部署。站点运行天数从 `2026-11-25` 起算，上线当天记为第 1 天。
-
-## 发布范围
-
-仓库保留源代码、依赖锁文件、配置模板和脱敏初始化脚本。真实数据库配置、原始管理员密码哈希、上传图片、证书私钥、JDK 压缩包、JAR、`node_modules` 和 `dist` 不纳入发布。
-
-本项目是个人学习与自用博客，尚未声明开源许可证。
-
-## 文档参考
-
-README 的信息组织参考了 [NBlog](https://github.com/Naccl/NBlog) 和 [blog-vue-springboot](https://github.com/shimh-develop/blog-vue-springboot) 的项目介绍、功能、技术栈与运行说明结构。功能清单与部署步骤按本仓库实现编写。
