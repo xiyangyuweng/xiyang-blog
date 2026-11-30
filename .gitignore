@@ -1,0 +1,42 @@
+# Dependencies and generated files
+node_modules/
+dist/
+target/
+.npm-cache/
+coverage/
+*.log
+*.jar
+*.tar.gz
+*.zip
+
+# Local configuration and credentials
+.env
+.env.local
+.env.*.local
+*.env
+!**/.env.example
+!**/.env.production
+blog-api/src/main/resources/application.properties
+blog-api/My_blog_db.sql
+*.pem
+*.key
+*.p12
+*.pfx
+certs/
+letsencrypt/
+
+# Runtime data and editor files
+blog_upload/
+upload/
+uploads/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.edge-qa*/
+mobile-*.png
+desktop-*.png
+
+# Local publication working files
+.publish/

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与 BlogTagMapper 接口一致。 -->
+<mapper namespace="com.xiyang.my_blog.dao.BlogTagMapper">
+
+    <!-- 标签实体映射。 -->
+    <resultMap
+            id="BaseResultMap"
+            type="com.xiyang.my_blog.entity.BlogTag">
+
+        <!-- 标签 ID。 -->
+        <id column="tag_id"
+            jdbcType="INTEGER"
+            property="tagId"/>
+
+        <!-- 标签名称。 -->
+        <result column="tag_name"
+                jdbcType="VARCHAR"
+                property="tagName"/>
+
+        <!-- 是否已删除。 -->
+        <result column="is_deleted"
+                jdbcType="TINYINT"
+                property="isDeleted"/>
+
+        <!-- 创建时间。 -->
+        <result column="create_time"
+                jdbcType="TIMESTAMP"
+                property="createTime"/>
+    </resultMap>
+
+    <!-- 标签文章数量统计映射。 -->
+    <resultMap
+            id="BaseCountResultMap"
+            type="com.xiyang.my_blog.entity.BlogTagCount">
+
+        <!-- 标签 ID。 -->
+        <id column="tag_id"
+            jdbcType="INTEGER"
+            property="tagId"/>
+
+        <!-- 标签名称。 -->
+        <result column="tag_name"
+                jdbcType="VARCHAR"
+                property="tagName"/>
+
+        <!-- SQL 聚合出来的文章数量。 -->
+        <result column="tag_count"
+                jdbcType="INTEGER"
+                property="tagCount"/>
+    </resultMap>
+
+    <!-- 标签实体查询复用字段。 -->
+    <sql id="Base_Column_List">
+        tag_id,
+        tag_name,
+        is_deleted,
+        create_time
+    </sql>
+
+    <!-- 插入标签，并回填数据库生成的标签 ID。 -->
+    <insert
+            id="insertSelective"
+            useGeneratedKeys="true"
+            keyProperty="tagId"
+            parameterType="com.xiyang.my_blog.entity.BlogTag">
+
+        insert into tb_blog_tag
+
+        <trim
+                prefix="("
+                suffix=")"
+                suffixOverrides=",">
+
+            <if test="tagName != null">
+                tag_name,
+            </if>
+
+            <if test="isDeleted != null">
+                is_deleted,
+            </if>
+
+            <if test="createTime != null">
+                create_time,
+            </if>
+        </trim>
+
+        <trim
+                prefix="values ("
+                suffix=")"
+                suffixOverrides=",">
+
+            <if test="tagName != null">
+                #{tagName,jdbcType=VARCHAR},
+            </if>
+
+            <if test="isDeleted != null">
+                #{isDeleted,jdbcType=TINYINT},
+            </if>
+
+            <if test="createTime != null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <!-- 根据标签名称查询未删除标签。 -->
+    <select
+            id="selectByTagName"
+            resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from tb_blog_tag
+        where tag_name = #{tagName,jdbcType=VARCHAR}
+        and is_deleted = 0
+    </select>
+
+    <!-- 查询使用次数最多的 20 个公开标签。 -->
+    <select
+            id="getTagCount"
+            resultMap="BaseCountResultMap">
+
+        select
+            t.tag_id,
+            t.tag_name,
+            count(distinct b.blog_id) as tag_count
+        from tb_blog_tag t
+
+                 inner join tb_blog_tag_relation tr
+                            on tr.tag_id = t.tag_id
+
+                 inner join tb_blog b
+                            on b.blog_id = tr.blog_id
+
+        where t.is_deleted = 0
+          and b.is_deleted = 0
+          and b.blog_status = 1
+
+        group by
+            t.tag_id,
+            t.tag_name
+
+        order by
+            tag_count desc
+
+            limit 20
+    </select>
+
+    <!-- 后台分页查询标签。 -->
+    <select
+            id="findTagList"
+            parameterType="Map"
+            resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from tb_blog_tag
+        where is_deleted = 0
+        order by tag_id desc
+
+        <if test="start != null and limit != null">
+            limit #{start,jdbcType=BIGINT},
+                  #{limit,jdbcType=INTEGER}
+        </if>
+    </select>
+
+    <!-- 查询未删除标签总数。 -->
+    <select
+            id="getTotalTags"
+            parameterType="Map"
+            resultType="int">
+
+        select count(*)
+        from tb_blog_tag
+        where is_deleted = 0
+    </select>
+
+    <!-- 批量软删除标签。 -->
+    <update id="deleteBatch">
+        update tb_blog_tag
+        set is_deleted = 1
+        where tag_id in
+        <foreach
+                collection="ids"
+                item="id"
+                open="("
+                separator=","
+                close=")">
+            #{id,jdbcType=INTEGER}
+        </foreach>
+          and is_deleted = 0
+    </update>
+
+</mapper>

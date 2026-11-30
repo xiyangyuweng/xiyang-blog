@@ -1,0 +1,136 @@
+.article-content {
+  color: var(--font-color);
+  font-size: 1rem;
+  line-height: 1.95;
+  overflow-wrap: break-word;
+}
+
+.article-content > :first-child {
+  margin-top: 0 !important;
+}
+
+.article-content h1,
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+  scroll-margin-top: 90px;
+  color: var(--title);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.article-content h1 {
+  margin: 2.8rem 0 1rem;
+  font-size: 2rem;
+}
+
+.article-content h2 {
+  margin: 2.7rem 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.55rem;
+}
+
+.article-content h3 {
+  margin: 2rem 0 0.8rem;
+  font-size: 1.24rem;
+}
+
+.article-content p,
+.article-content ul,
+.article-content ol {
+  margin: 1rem 0;
+}
+
+.article-content ul,
+.article-content ol {
+  padding-left: 1.5rem;
+}
+
+.article-content li + li {
+  margin-top: 0.35rem;
+}
+
+.article-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-content strong {
+  color: var(--title);
+}
+
+.article-content blockquote {
+  margin: 1.5rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--primary);
+  background: var(--surface-soft);
+  color: var(--meta);
+}
+
+.article-content code {
+  padding: 0.15rem 0.38rem;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: #c2416b;
+  font-family:
+    "SFMono-Regular",
+    Consolas,
+    "Liberation Mono",
+    Menlo,
+    monospace;
+  font-size: 0.9em;
+}
+
+.article-content pre {
+  max-width: 100%;
+  margin: 1.4rem 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #20262c;
+  color: #dce5ed;
+  line-height: 1.65;
+}
+
+.article-content pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.article-content img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.4rem auto;
+  border-radius: 8px;
+}
+
+.article-content hr {
+  margin: 2.4rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.article-content table {
+  display: block;
+  width: 100%;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.article-content th,
+.article-content td {
+  min-width: 120px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.article-content th {
+  background: var(--surface-soft);
+  color: var(--title);
+}

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与 BlogConfigMapper 接口一致。 -->
+<mapper namespace="com.xiyang.my_blog.dao.BlogConfigMapper">
+
+    <!-- 配置字段映射。 -->
+    <resultMap
+            id="BaseResultMap"
+            type="com.xiyang.my_blog.entity.BlogConfig">
+
+        <!-- 配置项名称。 -->
+        <id column="config_name"
+            jdbcType="VARCHAR"
+            property="configName"/>
+
+        <!-- 配置项值。 -->
+        <result column="config_value"
+                jdbcType="VARCHAR"
+                property="configValue"/>
+
+        <!-- 创建时间。 -->
+        <result column="create_time"
+                jdbcType="TIMESTAMP"
+                property="createTime"/>
+
+        <!-- 更新时间。 -->
+        <result column="update_time"
+                jdbcType="TIMESTAMP"
+                property="updateTime"/>
+    </resultMap>
+
+    <!-- 配置查询复用字段。 -->
+    <sql id="Base_Column_List">
+        config_name,
+        config_value,
+        create_time,
+        update_time
+    </sql>
+
+    <!-- 查询全部配置项。 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_config
+        order by config_name
+    </select>
+
+    <!-- 根据配置名称查询配置项。 -->
+    <select
+            id="selectByPrimaryKey"
+            resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from tb_config
+        where config_name = #{configName,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 插入新的配置项。 -->
+    <insert
+            id="insertSelective"
+            parameterType="com.xiyang.my_blog.entity.BlogConfig">
+
+        insert into tb_config
+
+        <trim
+                prefix="("
+                suffix=")"
+                suffixOverrides=",">
+
+            <if test="configName != null">
+                config_name,
+            </if>
+
+            <if test="configValue != null">
+                config_value,
+            </if>
+
+            <if test="createTime != null">
+                create_time,
+            </if>
+
+            <if test="updateTime != null">
+                update_time,
+            </if>
+        </trim>
+
+        <trim
+                prefix="values ("
+                suffix=")"
+                suffixOverrides=",">
+
+            <if test="configName != null">
+                #{configName,jdbcType=VARCHAR},
+            </if>
+
+            <if test="configValue != null">
+                #{configValue,jdbcType=VARCHAR},
+            </if>
+
+            <if test="createTime != null">
+                #{createTime,jdbcType=TIMESTAMP},
+            </if>
+
+            <if test="updateTime != null">
+                #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <!-- 只更新非空配置字段。 -->
+    <update
+            id="updateByPrimaryKeySelective"
+            parameterType="com.xiyang.my_blog.entity.BlogConfig">
+
+        update tb_config
+        <set>
+            <if test="configValue != null">
+                config_value = #{configValue,jdbcType=VARCHAR},
+            </if>
+
+            <if test="updateTime != null">
+                update_time = #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </set>
+        where config_name = #{configName,jdbcType=VARCHAR}
+    </update>
+
+</mapper>

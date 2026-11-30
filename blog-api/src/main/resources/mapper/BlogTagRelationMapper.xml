@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与 BlogTagRelationMapper 接口一致。 -->
+<mapper namespace="com.xiyang.my_blog.dao.BlogTagRelationMapper">
+
+    <!-- 批量插入文章和标签的对应关系。 -->
+    <insert id="batchInsert">
+
+        insert into tb_blog_tag_relation (
+        blog_id,
+        tag_id
+        )
+        values
+
+        <!-- relationList 对应接口中的 @Param 名称。 <foreach>` 就是 MyBatis 用来循环拼接 SQL 的标签-->
+        <foreach
+                collection="relationList"
+                item="relation"
+                separator=",">
+
+            (
+            #{relation.blogId,jdbcType=BIGINT},
+            #{relation.tagId,jdbcType=INTEGER}
+            )
+        </foreach>
+
+    </insert>
+
+    <!-- 删除一篇指定文章的全部标签关系。 -->
+    <delete id="deleteByBlogId">
+
+        delete from tb_blog_tag_relation
+        where blog_id = #{blogId,jdbcType=BIGINT}
+
+    </delete>
+
+    <!-- 查询待删除标签中仍然被文章使用的标签。 -->
+    <select
+            id="selectDistinctTagIds"
+            resultType="long">
+
+        select distinct tag_id
+        from tb_blog_tag_relation
+        where tag_id in
+        <foreach
+                collection="ids"
+                item="id"
+                open="("
+                separator=","
+                close=")">
+            #{id,jdbcType=INTEGER}
+        </foreach>
+    </select>
+
+</mapper>

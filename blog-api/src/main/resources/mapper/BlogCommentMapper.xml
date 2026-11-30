@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与 BlogCommentMapper 接口完全一致。 -->
+<mapper namespace="com.xiyang.my_blog.dao.BlogCommentMapper">
+
+    <!-- 数据库列和 BlogComment 属性映射。 -->
+    <resultMap
+            id="BaseResultMap"
+            type="com.xiyang.my_blog.entity.BlogComment">
+
+        <!-- 评论 ID。 -->
+        <id column="comment_id"
+            jdbcType="BIGINT"
+            property="commentId"/>
+
+        <!-- 所属文章 ID。 -->
+        <result column="blog_id"
+                jdbcType="BIGINT"
+                property="blogId"/>
+
+        <!-- 评论者名称。 -->
+        <result column="commentator"
+                jdbcType="VARCHAR"
+                property="commentator"/>
+
+        <!-- 评论者邮箱。 -->
+        <result column="email"
+                jdbcType="VARCHAR"
+                property="email"/>
+
+        <!-- 评论者网站地址。 -->
+        <result column="website_url"
+                jdbcType="VARCHAR"
+                property="websiteUrl"/>
+
+        <!-- 评论内容。 -->
+        <result column="comment_body"
+                jdbcType="VARCHAR"
+                property="commentBody"/>
+
+        <!-- 评论提交时间。 -->
+        <result column="comment_create_time"
+                jdbcType="TIMESTAMP"
+                property="commentCreateTime"/>
+
+        <!-- 评论者 IP 地址。 -->
+        <result column="commentator_ip"
+                jdbcType="VARCHAR"
+                property="commentatorIp"/>
+
+        <!-- 博主回复内容。 -->
+        <result column="reply_body"
+                jdbcType="VARCHAR"
+                property="replyBody"/>
+
+        <!-- 博主回复时间。 -->
+        <result column="reply_create_time"
+                jdbcType="TIMESTAMP"
+                property="replyCreateTime"/>
+
+        <!-- 审核状态。 -->
+        <result column="comment_status"
+                jdbcType="TINYINT"
+                property="commentStatus"/>
+
+        <!-- 是否已删除。 -->
+        <result column="is_deleted"
+                jdbcType="TINYINT"
+                property="isDeleted"/>
+    </resultMap>
+
+    <!-- 评论查询复用字段。 -->
+    <sql id="Base_Column_List">
+        comment_id,
+        blog_id,
+        commentator,
+        email,
+        website_url,
+        comment_body,
+        comment_create_time,
+        commentator_ip,
+        reply_body,
+        reply_create_time,
+        comment_status,
+        is_deleted
+    </sql>
+
+    <!-- 分页查询评论，可按文章 ID 和审核状态过滤。 -->
+    <select
+            id="findBlogCommentList"
+            parameterType="Map"
+            resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from tb_blog_comment
+        where is_deleted = 0
+
+        <if test="blogId != null">
+            and blog_id = #{blogId,jdbcType=BIGINT}
+        </if>
+
+        <if test="commentStatus != null">
+            and comment_status = #{commentStatus,jdbcType=TINYINT}
+        </if>
+
+        order by comment_id desc
+
+        <if test="start != null and limit != null">
+            limit #{start,jdbcType=BIGINT}, #{limit,jdbcType=INTEGER}
+        </if>
+    </select>
+
+    <!-- 查询符合条件的评论总数。 -->
+    <select
+            id="getTotalBlogComments"
+            parameterType="Map"
+            resultType="int">
+
+        select count(*)
+        from tb_blog_comment
+        where is_deleted = 0
+
+        <if test="blogId != null">
+            and blog_id = #{blogId,jdbcType=BIGINT}
+        </if>
+
+        <if test="commentStatus != null">
+            and comment_status = #{commentStatus,jdbcType=TINYINT}
+        </if>
+    </select>
+
+    <!-- 根据评论 ID 查询单条评论。 -->
+    <select
+            id="selectByPrimaryKey"
+            resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from tb_blog_comment
+        where comment_id = #{commentId,jdbcType=BIGINT}
+          and is_deleted = 0
+    </select>
+
+    <!-- 回复评论时只更新非空字段。 -->
+    <update
+            id="updateByPrimaryKeySelective"
+            parameterType="com.xiyang.my_blog.entity.BlogComment">
+
+        update tb_blog_comment
+        <set>
+            <if test="replyBody != null">
+                reply_body = #{replyBody,jdbcType=VARCHAR},
+            </if>
+
+            <if test="replyCreateTime != null">
+                reply_create_time = #{replyCreateTime,jdbcType=TIMESTAMP},
+            </if>
+
+            <if test="commentStatus != null">
+                comment_status = #{commentStatus,jdbcType=TINYINT},
+            </if>
+        </set>
+        where comment_id = #{commentId,jdbcType=BIGINT}
+          and is_deleted = 0
+    </update>
+
+    <!-- 批量把待审核评论改为审核通过。 -->
+    <update id="checkDone">
+        update tb_blog_comment
+        set comment_status = 1
+        where comment_id in
+        <foreach
+                collection="array"
+                item="id"
+                open="("
+                separator=","
+                close=")">
+            #{id,jdbcType=BIGINT}
+        </foreach>
+          and comment_status = 0
+          and is_deleted = 0
+    </update>
+
+    <!-- 批量软删除评论。 -->
+    <update id="deleteBatch">
+        update tb_blog_comment
+        set is_deleted = 1
+        where comment_id in
+        <foreach
+                collection="array"
+                item="id"
+                open="("
+                separator=","
+                close=")">
+            #{id,jdbcType=BIGINT}
+        </foreach>
+          and is_deleted = 0
+    </update>
+
+    <!-- 插入评论，空字段不写入，未传状态和时间时使用数据库默认值。 -->
+    <insert
+            id="insertSelective"
+            parameterType="com.xiyang.my_blog.entity.BlogComment">
+
+        insert into tb_blog_comment
+
+        <trim
+                prefix="("
+                suffix=")"
+                suffixOverrides=",">
+
+            <if test="blogId != null">
+                blog_id,
+            </if>
+
+            <if test="commentator != null">
+                commentator,
+            </if>
+
+            <if test="email != null">
+                email,
+            </if>
+
+            <if test="websiteUrl != null">
+                website_url,
+            </if>
+
+            <if test="commentBody != null">
+                comment_body,
+            </if>
+
+            <if test="commentCreateTime != null">
+                comment_create_time,
+            </if>
+
+            <if test="commentatorIp != null">
+                commentator_ip,
+            </if>
+
+            <if test="replyBody != null">
+                reply_body,
+            </if>
+
+            <if test="replyCreateTime != null">
+                reply_create_time,
+            </if>
+
+            <if test="commentStatus != null">
+                comment_status,
+            </if>
+
+            <if test="isDeleted != null">
+                is_deleted,
+            </if>
+        </trim>
+
+        <trim
+                prefix="values ("
+                suffix=")"
+                suffixOverrides=",">
+
+            <if test="blogId != null">
+                #{blogId,jdbcType=BIGINT},
+            </if>
+
+            <if test="commentator != null">
+                #{commentator,jdbcType=VARCHAR},
+            </if>
+
+            <if test="email != null">
+                #{email,jdbcType=VARCHAR},
+            </if>
+
+            <if test="websiteUrl != null">
+                #{websiteUrl,jdbcType=VARCHAR},
+            </if>
+
+            <if test="commentBody != null">
+                #{commentBody,jdbcType=VARCHAR},
+            </if>
+
+            <if test="commentCreateTime != null">
+                #{commentCreateTime,jdbcType=TIMESTAMP},
+            </if>
+
+            <if test="commentatorIp != null">
+                #{commentatorIp,jdbcType=VARCHAR},
+            </if>
+
+            <if test="replyBody != null">
+                #{replyBody,jdbcType=VARCHAR},
+            </if>
+
+            <if test="replyCreateTime != null">
+                #{replyCreateTime,jdbcType=TIMESTAMP},
+            </if>
+
+            <if test="commentStatus != null">
+                #{commentStatus,jdbcType=TINYINT},
+            </if>
+
+            <if test="isDeleted != null">
+                #{isDeleted,jdbcType=TINYINT},
+            </if>
+        </trim>
+    </insert>
+
+</mapper>

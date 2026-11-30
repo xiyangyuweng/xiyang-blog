@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与 AdminUserMapper 接口一致。 -->
+<mapper namespace="com.xiyang.my_blog.dao.AdminUserMapper">
+
+    <!-- 管理员字段映射。 -->
+    <resultMap
+            id="BaseResultMap"
+            type="com.xiyang.my_blog.entity.AdminUser">
+
+        <!-- 管理员 ID。 -->
+        <id column="admin_user_id"
+            jdbcType="INTEGER"
+            property="adminUserId"/>
+
+        <!-- 登录用户名。 -->
+        <result column="login_user_name"
+                jdbcType="VARCHAR"
+                property="loginUserName"/>
+
+        <!-- MD5 密码摘要。 -->
+        <result column="login_password"
+                jdbcType="VARCHAR"
+                property="loginPassword"/>
+
+        <!-- 显示昵称。 -->
+        <result column="nick_name"
+                jdbcType="VARCHAR"
+                property="nickName"/>
+
+        <!-- 锁定状态。 -->
+        <result column="locked"
+                jdbcType="TINYINT"
+                property="locked"/>
+    </resultMap>
+
+    <!-- 管理员查询复用字段。 -->
+    <sql id="Base_Column_List">
+        admin_user_id,
+        login_user_name,
+        login_password,
+        nick_name,
+        locked
+    </sql>
+
+    <!-- 登录时同时校验用户名、密码摘要和锁定状态。 -->
+    <select
+            id="login"
+            resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from tb_admin_user
+        where login_user_name = #{userName,jdbcType=VARCHAR}
+          and login_password = #{password,jdbcType=VARCHAR}
+          and locked = 0
+    </select>
+
+    <!-- 根据管理员 ID 查询账号。 -->
+    <select
+            id="selectByPrimaryKey"
+            resultMap="BaseResultMap">
+
+        select
+        <include refid="Base_Column_List"/>
+        from tb_admin_user
+        where admin_user_id = #{adminUserId,jdbcType=INTEGER}
+    </select>
+
+    <!-- 只更新非空管理员字段。 -->
+    <update
+            id="updateByPrimaryKeySelective"
+            parameterType="com.xiyang.my_blog.entity.AdminUser">
+
+        update tb_admin_user
+        <set>
+            <if test="loginUserName != null">
+                login_user_name = #{loginUserName,jdbcType=VARCHAR},
+            </if>
+
+            <if test="loginPassword != null">
+                login_password = #{loginPassword,jdbcType=VARCHAR},
+            </if>
+
+            <if test="nickName != null">
+                nick_name = #{nickName,jdbcType=VARCHAR},
+            </if>
+
+            <if test="locked != null">
+                locked = #{locked,jdbcType=TINYINT},
+            </if>
+        </set>
+        where admin_user_id = #{adminUserId,jdbcType=INTEGER}
+    </update>
+
+</mapper>
