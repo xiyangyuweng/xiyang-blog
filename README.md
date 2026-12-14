@@ -10,13 +10,13 @@
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Nginx-2496ed?logo=docker&logoColor=white)
 
-[开始使用](#开始使用) · [部署说明](docs/DEPLOYMENT.md) · [博客前台](blog-view/README.md) · [管理后台](blog-admin/README.md)
+[访问博客](https://xiyangyuweng.top/) · [开始使用](#开始使用) · [Docker 部署](docs/DEPLOYMENT.md) · [HTTPS 配置](docs/DEPLOYMENT.md#https) · [博客前台](blog-view/README.md) · [管理后台](blog-admin/README.md)
 
 </div>
 
 一个前后端分离的个人博客项目，包含博客前台、管理后台和 Java API。前台提供文章阅读与分类检索，后台负责内容维护，Nginx 将三个模块连接为同一个网站入口。
 
-> **部署进度（2026-11-30）**：已完成 Docker 部署和 IP 访问验证，域名备案办理中。TLS 配置步骤已整理，证书签发和公网 HTTPS 状态尚待确认。
+> **上线记录（2026-12-15）**：域名已通过 ICP 备案。[主域名](https://xiyangyuweng.top/) 和 [www](https://www.xiyangyuweng.top/) 均已启用 HTTPS。公网已验证首页、管理后台入口、验证码和文章接口，Certbot 模拟续期及 Nginx 热加载已通过。
 
 ## 功能
 
@@ -25,7 +25,7 @@
 | 博客前台 | 文章列表与详情、分类、标签、搜索、友链、主题切换、站点运行天数 |
 | 管理后台 | 登录与验证码、仪表盘、文章编辑、分类与标签、评论管理、友链、站点设置、账户与图片上传 |
 | 服务端 | REST API、MyBatis 数据访问、Session 登录校验、验证码生成、Markdown 处理、图片上传与访问 |
-| 部署 | 前台 Nginx 统一入口、后台 `/admin/` 路由、Docker 网络通信、上传目录持久化 |
+| 部署 | Nginx 统一入口、HTTPS、Let's Encrypt 自动续期、Docker 网络通信、上传目录持久化 |
 
 ## 技术栈
 
@@ -42,6 +42,9 @@
 ```text
 .
 ├── blog-view/                  # Vue 3 博客前台
+│   ├── nginx.conf              # 初次签发证书前的 HTTP 入口
+│   ├── nginx.d/default.conf    # 生产环境的 HTTPS 入口
+│   └── 50-reload-blog-view     # 续期成功后检查并重载 Nginx
 ├── blog-admin/                 # Vue 3 管理后台
 ├── blog-api/                   # Spring Boot + MyBatis API
 │   └── src/main/resources/
@@ -56,7 +59,9 @@
 
 ```mermaid
 flowchart LR
-    Browser[浏览器] --> View[blog-view / Nginx]
+    Browser[浏览器] -->|HTTPS 443| View[blog-view / Nginx]
+    Browser -->|HTTP 80| HTTP[证书验证或 308 跳转]
+    HTTP -->|验证文件| ACME[Certbot 验证目录]
     View -->|/| Public[博客静态页面]
     View -->|/admin/| Admin[blog-admin / Nginx]
     View -->|/api/ · /common/ · /upload/| API[blog-api / Spring Boot]
@@ -65,6 +70,8 @@ flowchart LR
 ```
 
 生产构建中前台使用 `/`，后台使用 `/admin/`，两个前端都通过相对地址 `/api` 请求后端。
+
+公网 HTTPS 由 `blog-view` 处理。HTTP 请求会保留路径和查询参数，跳转到主域名的 HTTPS 地址，证书验证路径除外。首次部署先用 [HTTP 配置](blog-view/nginx.conf) 申请证书，已有证书时直接挂载 [生产配置](blog-view/nginx.d/default.conf)。更新前台时请保留 [端口和挂载参数](docs/DEPLOYMENT.md#run-view)。
 
 ## 开始使用
 

@@ -1,0 +1,3 @@
+blog-view/50-reload-blog-view text eol=lf
+blog-view/nginx.conf text eol=lf
+blog-view/nginx.d/default.conf text eol=lf
