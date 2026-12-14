@@ -2,21 +2,11 @@
 
 # xiyang 的博客
 
-写下技术实践，也记录代码之外的生活。
-
-![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4-6db33f?logo=springboot&logoColor=white)
-![Java 21](https://img.shields.io/badge/Java-21-e76f00)
-![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Nginx-2496ed?logo=docker&logoColor=white)
-
-[访问博客](https://xiyangyuweng.top/) · [开始使用](#开始使用) · [Docker 部署](docs/DEPLOYMENT.md) · [HTTPS 配置](docs/DEPLOYMENT.md#https) · [博客前台](blog-view/README.md) · [管理后台](blog-admin/README.md)
 
 </div>
 
 一个前后端分离的个人博客项目，包含博客前台、管理后台和 Java API。前台提供文章阅读与分类检索，后台负责内容维护，Nginx 将三个模块连接为同一个网站入口。
 
-> **上线记录（2026-12-15）**：域名已通过 ICP 备案。[主域名](https://xiyangyuweng.top/) 和 [www](https://www.xiyangyuweng.top/) 均已启用 HTTPS。公网已验证首页、管理后台入口、验证码和文章接口，Certbot 模拟续期及 Nginx 热加载已通过。
 
 ## 功能
 
