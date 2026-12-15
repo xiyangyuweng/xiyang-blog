@@ -15,8 +15,8 @@ const canvasRef = ref(null);
 const typedText = ref("");
 const phrases = [
   siteStore.site.description,
-  "把复杂的问题写清楚，把走过的路留下来。",
-  "保持好奇，保持耐心，持续构建。",
+  "今晚想不通的事，留给明天慢慢想",
+  "把今天的小欢喜，悄悄记在这里",
 ];
 let phraseIndex = 0;
 let characterIndex = 0;

@@ -11,14 +11,17 @@ const siteStore = useSiteStore();
         <strong>{{ siteStore.site.name }}</strong>
         <p>{{ siteStore.site.footer.about }}</p>
       </div>
-      <div class="site-footer__meta">
-        <span>{{ siteStore.site.footer.copyright }}</span>
-        <span>{{ siteStore.site.footer.poweredBy }}</span>
-        <a v-if="siteStore.site.footer.icp" href="https://beian.miit.gov.cn/">
-          {{ siteStore.site.footer.icp }}
-        </a>
-      </div>
+      <span class="site-footer__copyright">{{ siteStore.site.footer.copyright }}</span>
     </div>
+    <a
+      v-if="siteStore.site.footer.icp"
+      class="site-footer__icp"
+      href="https://beian.miit.gov.cn/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {{ siteStore.site.footer.icp }}
+    </a>
   </footer>
 </template>
 
@@ -52,29 +55,33 @@ const siteStore = useSiteStore();
   line-height: 1.8;
 }
 
-.site-footer__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.65rem 1.3rem;
+.site-footer__copyright {
   color: var(--meta);
   font-size: 0.78rem;
 }
 
-.site-footer__meta a {
-  color: inherit;
+.site-footer__icp {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.5rem 0 1.5rem;
+  color: var(--font-color);
+  font-size: 0.85rem;
+  text-underline-offset: 0.25em;
+}
+
+.site-footer__icp:hover,
+.site-footer__icp:focus-visible {
+  text-decoration: underline;
 }
 
 @media (max-width: 760px) {
   .site-footer__inner {
     width: calc(100% - 28px);
     flex-direction: column;
-    align-items: flex-start;
+    gap: 0.9rem;
+    text-align: center;
     justify-content: center;
-  }
-
-  .site-footer__meta {
-    justify-content: flex-start;
   }
 }
 </style>
